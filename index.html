@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>TileMap Test</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+        <style>
+            .dialouge {
+                display: block;
+                position: fixed;
+                font-family: "Pixelify Sans", sans-serif;
+            }
+            #tileForDupe {
+                image-rendering: pixelated;
+                image-rendering: crisp-edges;
+                width: 8.33333333333334%;
+                height: 16.66666666666667%;
+                position: absolute;
+                top: 0px;
+                left: 0px;
+            }
+            #character {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                translate: (-50%, -50%);
+                z-index: 1;
+                image-rendering: pixelated;
+                image-rendering: crisp-edges;
+                width: 50px;
+                height: 100px;
+            }
+            body {
+                overflow: hidden;
+                scroll-behavior: smooth;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Dialouge -->
+        <img id="dialougeProfile" src="Textures/stupid evbo.jfif" class="dialouge" style="z-index:10; top: 40%; left: 10%; transform: translateY(-50%); width: 20%;">
+        <div class="dialouge" id="nameBox" style="z-index: 11; top: 60%; left: 10%; width: 80%; height: 5%; position: relative;">
+            <h1 id="dialougeName" class="dialouge" id="name" style="color: black; opacity: 1; font-size: 180%; top: 57%;">Evbo</h1>
+        </div>
+        <div class="dialouge" id="chatBox" style="z-index: 11; top: 70%; left: 10%; background-color: green;">
+            <h1 id="dialougeChat" class="dialouge" id="chat"></h1>
+        </div>
+        <!-- Other --> 
+        <div class="dialouge" id="background" style="z-index: 9; top: 60%; left: 10%; width: 80%; height: 30%; opacity: 0.5; background-color: grey"></div>
+        <img class="tile" src="Textures/Grass.png" id="tileForDupe">
+        <img id="character" src="Textures/Character(front, idle).png">
+        <script>
+            //dialouge variables
+                //elements
+                let dialougeProfile = document.getElementById("dialougeProfile");
+                let dialougeName = document.getElementById("dialougeName");
+                let dialougeChat = document.getElementById("dialougeChat");
+                let dialouges = Array.from(document.getElementsByClassName("dialouge"));
+                //values
+                let dialougeProfileV;
+                let dialougeNameV;
+                let dialougeChatV;
+            //supporting variables
+            let mapCount = 0;
+            let interval;
+            let time = 0;
+            let keydown = false;
+            let moveSpeed = 10; //speed
+            let sprintSpeed = 20; //sprint speed
+            /*Block {
+                name: true;
+                source: true;
+                solid: true;
+                rotation: true;
+                *chat: null;
+            }
+            array[name, profile, dialouge]
+            *chat: array;*/
+            const ashswag = {
+                name: "corrupted",
+                source: "Textures/ashswag.png",
+                solid: false,
+                rotation: 0,
+                interactable: false,
+            }
+            const Grass = {
+                name: "grass",
+                source: "Textures/Grass.png",
+                solid: false,
+                rotation: 0,
+                interactable: false,
+            }
+            const PathVertical = {
+                name: "pathVertical",
+                source: "Textures/PathVertical.png",
+                solid: false,
+                rotation: 0,
+                interactable: false,
+            }
+            const PathHorizontal = {
+                name: "pathHorizontal",
+                source: "Textures/PathVertical.png",
+                solid: false,
+                rotation: 90,
+                interactable: false,
+            }
+            const PathLeftDown = {
+                name: "pathLeftDown",
+                source: "Textures/PathLeftDown.png",
+                solid: false,
+                rotation: 0,
+                interactable: false,
+            }
+            const Evbo = {
+                name: "evbo",
+                source: "Textures/evbo block.png",
+                solid: false,
+                rotation: 0,
+                interactable: [{profile: "Textures/stupid evbo.jfif", name: "Evbo",chat: "sigma sigma boy sgima boy meow meow EAEAEAEAEAEAEEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEA",}, {profile: "Textures/Grass.png", name: "Parkour Champion",chat: "oh hi broh",}, {profile: "Textures/stupid evbo.jfif", name: "Evbo",chat: "sigma sigma boy sgima boy meow meow balls",}],
+            }
+            const Orb = {
+                name: "orb",
+                source: "Textures/Orb.png",
+                solid: true,
+                rotation: 0,
+                interactable: false,
+            }
+            const grass = Grass.name;
+            const pathVertical = PathVertical.name;
+            const pathHorizontal = PathHorizontal.name;
+            const pathLeftDown = PathLeftDown.name;
+            const evboBlock = Evbo.name;
+            const orb = Orb.name;
+            //elements
+            const character = document.getElementById("character");
+            const tiles = document.getElementsByClassName("tile");
+            const tileForDupe = document.getElementById("tileForDupe");
+            const tiletypes = ["Grass.png", "PathHorizontal.png", "PathLeftDown.png", "PathVertical.png"];
+            const tileTypes = [Grass, PathVertical, PathHorizontal, PathLeftDown, Evbo, Orb];
+            const map = [grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathHorizontal,pathLeftDown,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,orb,grass,grass,grass,grass,grass,grass,grass,grass,grass,evboBlock,pathVertical,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,pathVertical,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass,grass];
+            let solidTiles = [];
+            let interactableTiles = [];
+            let interactableElements = [];
+            allTiles = [];
+            //tile position
+            let tileX = 0;
+            let tileY = 0;
+            //screen size
+            let screensizeW = window.innerWidth;
+            let screensizeH = window.innerHeight;
+            //tile fit
+            let width = window.getComputedStyle(tileForDupe).width;
+            let height = window.getComputedStyle(tileForDupe).height;
+            if (width.includes("px")) {
+                width = parseFloat(width.replace(/px/g, ""));
+                height = parseFloat(height.replace(/px/g, ""));
+            }
+            const tileFitX = Math.floor(screensizeW/width);
+            const tileFitY = Math.floor(screensizeH/height);
+            let currentFitX = 0;
+            let currentFitY = 0;
+            let PercentageX = screensizeW/tileFitX;
+            let PercentageY = screensizeH/tileFitY;
+            //PBR is used for calculations of tiles
+            /* Percentage(screensize/tileFit) / Base(screensize) = Rate(size of each tile) */
+            let RateX = PercentageX/screensizeW;
+            let RateY = PercentageY/screensizeH;
+            
+            
+            //functions
+            function isColliding (element1, element2) {
+                const ele1 = element1.getBoundingClientRect();
+                const ele2 = element2.getBoundingClientRect();
+
+                return(
+                    ele1.left < ele2.right &&
+                    ele1.right > ele2.left &&
+                    ele1.top < ele2.bottom &&
+                    ele1.bottom > ele2.top
+                );
+            }
+            function getTile (tile) {
+                for(let i = 0; i < tileTypes.length; i++) {
+                    if(tileTypes[i].name === tile) {
+                        return tileTypes[i];
+                    }
+                }
+                return ashswag;//error tile
+            }
+            function changePosition (element) {
+                    element.style.top = tileY+"px";
+                    element.style.left = tileX+"px";
+                    }
+            function updateDialouge() {
+                dialougeProfile.src = dialougeProfileV;
+                dialougeName.textContent = dialougeNameV;
+                dialougeChat.textContent = dialougeChatV;
+                console.log(dialougeProfileV, dialougeNameV, dialougeChatV);
+            }
+            function stamp (tile) {
+                const dupe = tileForDupe.cloneNode(false);
+                dupe.src = tile.source;
+                changePosition(dupe);
+                document.body.appendChild(dupe);
+                tileX+=width;
+                currentFitX+=1;
+                dupe.style.transform = `rotate(${tile.rotation}deg)`;
+                if(tileX > screensizeW*2) {
+                    tileX = 0;
+                    currentFitX = 0;
+                    tileY+=height;
+                    currentFitY+=1;
+                }
+                if(tile.solid) {solidTiles.push(dupe);}
+                if(!tile.interactable===false) {interactableTiles.push(tile); interactableElements.push(dupe);}
+                allTiles.push(dupe);
+            }
+            
+            
+            //scrapped code
+            function path () {
+                for(let i = 0; tileY<screensizeH; i++) {
+                    if(currentFitY===Math.floor(tileFitY/2)&&currentFitX<=tileFitX+tileFitX/2) {
+                        if(currentFitX===Math.floor(tileFitX+tileFitX/2)){
+                            stamp(tiletypes[2]);
+                        } else {
+                            stamp(tiletypes[1]);
+                        }
+                    } else if(currentFitX===Math.floor(tileFitX+tileFitX/2)&&currentFitY>Math.floor(tileFitY/2)){
+                        stamp(tiletypes[3]);
+                    } else {
+                        stamp(tiletypes[0]);
+                    }
+                }
+            }
+            //scrapped code
+            dialouges.forEach(ele => {
+                ele.style.display = "none";
+            });
+            //initial map generation
+            for(let i = 0; mapCount<map.length; i++) {
+                        stamp(getTile(map[mapCount]));
+                        mapCount++;
+                    }
+            document.addEventListener("keydown", (event) => {
+                event.preventDefault();
+                if(!keydown) {
+                    keydown = true;
+                    character.src = "Textures/Character(front, animate).gif";
+                    interval = setInterval(() => {
+                        if(event.key.startsWith("Arrow")) {
+                            if(event.ctrlKey) {var speed = sprintSpeed} else {var speed = moveSpeed} 
+                            switch (event.key) {
+                                case "ArrowUp" : window.scrollBy(0, -speed); break;
+                                case "ArrowDown" : window.scrollBy(0, speed); break;
+                                case "ArrowLeft" : window.scrollBy(-speed, 0); break;
+                                case "ArrowRight" : window.scrollBy(speed, 0); break;
+                            }
+                        }
+                        solidTiles.forEach(tile => {
+                            if(isColliding(tile, character)) {
+                                switch (event.key) {
+                                case "ArrowUp" : window.scrollBy(0, speed); break;
+                                case "ArrowDown" : window.scrollBy(0, -speed); break;
+                                case "ArrowLeft" : window.scrollBy(speed, 0); break;
+                                case "ArrowRight" : window.scrollBy(-speed, 0); break;
+                            }
+                            }
+                        });
+                    }, 50);
+                    if(event.key === "e") {
+                        interactableTiles.forEach(tile => {
+                            interactableElements.forEach(element => {
+                                tile.interactable.forEach(prop => {
+                                    setTimeout(() => {
+                                        if(isColliding(element, character)) {
+                                            dialougeProfileV = prop.profile;
+                                            dialougeChatV = prop.chat;
+                                            dialougeNameV = prop.name;
+                                            updateDialouge();
+                                            dialouges.forEach(ele => {
+                                                ele.style.display = "block";
+                                            });
+                                        }
+                                    }, 5000
+                                    );
+                                });
+                            });
+                        });
+                    }
+                }
+            });
+            document.addEventListener("keyup", () => {
+                    character.src = "Textures/Character(front, idle).png";
+                    clearInterval(interval);
+                    keydown = false;
+            });
+            window.addEventListener("wheel", (event) => {
+                event.preventDefault();
+            }, { passive: false });
+        </script>
+    </body>
+</html>
